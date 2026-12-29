@@ -17,7 +17,7 @@ dotenv.config();
 
 const app = express();
 
-const normalizeOrigin = (url) => (url ? url.trim().replace(/\/+$/, '') : '');
+
 
 const envOrigins = (process.env.FRONTEND_URL || '')
   .split(',')
