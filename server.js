@@ -24,20 +24,34 @@ const envOrigins = (process.env.FRONTEND_URL || '')
   .map(normalizeOrigin)
   .filter(Boolean);
 
-const allowedOrigins = Array.from(
-  new Set(['http://localhost:5173', 'http://127.0.0.1:5173', ...envOrigins])
-);
+const normalizeOrigin = (url) =>
+  url ? url.trim().replace(/\/+$/, '') : '';
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
-    },
-  })
-);
+const envOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  ...envOrigins
+];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
+      return callback(null, true);
+    }
+
+    console.log('Blocked CORS origin:', origin);
+    return callback(null, false);
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
+}));
+
 app.use(express.json());
 
 app.get('/', (req, res) => {
